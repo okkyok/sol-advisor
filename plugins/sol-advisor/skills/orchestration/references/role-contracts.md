@@ -103,7 +103,7 @@ agent_type: sol_advisor_sol_worker
 fork_turns: none
 ~~~
 
-Pinned `gpt-6.1-sol` / medium. Implement against the specification and report blocked if
+Pinned `gpt-6.2-sol` / medium. Implement against the specification and report blocked if
 the specification itself is wrong.
 
 ## Sol reviewer — senior read-only review
@@ -116,7 +116,7 @@ agent_type: sol_advisor_sol_reviewer
 fork_turns: none
 ~~~
 
-Pinned `gpt-6.1-sol` / medium, read-only. Packet:
+Pinned `gpt-6.2-sol` / medium, read-only. Packet:
 
 ~~~text
 ROLE
@@ -138,7 +138,7 @@ ship, fix-first, or rethink with evidence. If framing itself is in doubt, add a 
 ESCALATE: <one-sentence reason>
 ~~~
 
-## Astra consultant — frontier consult
+## Sol consultant — frontier consult
 
 Consult before the next implementation attempt for architectural deadlock or a failed Sol
 worker (a failure after its one corrected-spec retry, or a failed senior escalation), before
@@ -146,11 +146,11 @@ the first attempt for an expensive-to-reverse decision, and once on a review sto
 condition before returning to the user.
 
 ~~~text
-agent_type: sol_advisor_astra_consultant
+agent_type: sol_advisor_sol_consultant
 fork_turns: none
 ~~~
 
-Pinned `gpt-6-astra` / medium, read-only. The packet starts with `COMMITMENT BOUNDARY` (an audit marker; the hook
+Pinned `gpt-6.2-sol` / medium, read-only. The packet starts with `COMMITMENT BOUNDARY` (an audit marker; the hook
 identifies the consult by agent type) and
 contains the decisive question, current approach, evidence, and what failed. Require:
 
@@ -161,4 +161,4 @@ REFRAMED APPROACH: <required for change; otherwise none>
 ~~~
 
 A `change` recommendation becomes a new specification; a patched specification retains
-its failure count. Astra never implements. The consult is uncounted by the review budget.
+its failure count. The consultant never implements. The consult is uncounted by the review budget.

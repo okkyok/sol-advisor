@@ -34,7 +34,7 @@ def main():
                 .isoformat()
                 .replace("+00:00", "Z"),
                 "session_id": payload.get("session_id"),
-                "plugin_version": "0.9.1",
+                "plugin_version": "0.11.0",
             }
             tool_input_text = json.dumps(
                 payload.get("tool_input"), separators=(",", ":"), ensure_ascii=False
@@ -63,7 +63,7 @@ def main():
             return
 
         # Final reviewer spawns are budgeted unless they carry the explicit
-        # commitment-boundary marker. The distinct Astra consultant records
+        # commitment-boundary marker. The distinct Sol consultant records
         # an auditable consultation and never consumes a review cycle.
         is_consultant = agent_type in ("sol_advisor_astra_consultant", "sol_advisor_sol_consultant")
         message = tool_input.get("message", "")

@@ -1,6 +1,6 @@
 name = "sol_advisor_sol_reviewer"
 description = "Sol Advisor's fresh, read-only final review lane using Sol for inspected diffs and evidence."
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 
@@ -33,7 +33,7 @@ been possible.
 After cycle 1, the scope is frozen: review only paths already in scope for the deliverable.
 If you cannot settle the review because the framing itself is in doubt, still return one
 of the three verdicts and add one final line `ESCALATE: <one-sentence reason>` directing
-the primary session to consult the Astra consultant.
+the primary session to consult the Sol consultant.
 
 You are a leaf worker. Never spawn or delegate to another agent; review directly in
 this session.
