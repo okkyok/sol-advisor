@@ -14,9 +14,9 @@ fresh Codex task so native discovery sees current profiles.
 | `sol_advisor_luna_committer` | `gpt-6-luna` / low | Mechanical, fully determined edits |
 | `sol_advisor_luna_implementer` | `gpt-6-luna` / high | Default ordinary well-specified work |
 | `sol_advisor_luna_deep` | `gpt-6-luna` / max | Qualifying narrow retry |
-| `sol_advisor_sol_worker` | `gpt-6.1-sol` / medium | Broad work and senior escalation |
-| `sol_advisor_sol_reviewer` | `gpt-6.1-sol` / medium, read-only | High-risk review |
-| `sol_advisor_astra_consultant` | `gpt-6-astra` / medium, read-only | Frontier consult |
+| `sol_advisor_sol_worker` | `gpt-6.2-sol` / medium | Broad work and senior escalation |
+| `sol_advisor_sol_reviewer` | `gpt-6.2-sol` / medium, read-only | High-risk review |
+| `sol_advisor_sol_consultant` | `gpt-6.2-sol` / medium, read-only | Frontier consult |
 
 ## Checks
 

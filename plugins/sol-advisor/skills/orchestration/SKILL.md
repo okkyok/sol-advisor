@@ -1,6 +1,6 @@
 ---
 name: orchestration
-description: "Codex-native orchestration on gpt-6 lanes: primary gpt-6.1-sol medium architect; gpt-6-luna low committer for mechanical edits; gpt-6-luna high default implementer; gpt-6-luna max narrow retry; gpt-6.1-sol medium broad worker and read-only reviewer; gpt-6-astra medium read-only frontier consultant. Classify, specify, route, verify, and review in proportion to risk."
+description: "Codex-native orchestration on gpt-6 lanes: primary gpt-6.2-sol medium architect; gpt-6-luna low committer for mechanical edits; gpt-6-luna high default implementer; gpt-6-luna max narrow retry; gpt-6.2-sol medium broad worker and read-only reviewer; gpt-6.2-sol medium read-only frontier consultant. Classify, specify, route, verify, and review in proportion to risk."
 ---
 
 # Sol Advisor Orchestration
@@ -23,9 +23,10 @@ and short reports.
 
 ## Confirm the primary session
 
-Run the primary Codex session on `gpt-6.1-sol` with medium reasoning. Verify the current
-model and effort when runtime metadata exposes them. If either differs, tell the user to
-select the required profile and stop before delegation. If runtime metadata does not
+Run the primary Codex session on `gpt-6.2-sol` with medium reasoning.
+Verify the current model and effort when runtime metadata exposes them. If the model or
+the effort differs, tell the user to select this profile and
+stop before delegation. If runtime metadata does not
 expose them, ask the user to confirm the profile and stop until confirmed. A skill cannot
 change the primary model itself; never assume or claim this prerequisite is satisfied.
 
@@ -60,11 +61,11 @@ pin down, goes to the Sol worker. Broad work that started on the Sol worker gets
 corrected-specification retry there; a Sol worker failure after that retry, or a failed
 senior escalation, is a failed Sol worker.
 
-Consult Astra before the next implementation attempt for an architectural deadlock or a
+Consult the Sol consultant before the next implementation attempt for an architectural deadlock or a
 failed Sol worker, and before the first one for an expensive-to-reverse decision (schema,
-public API, data migration, or irreversible change). Astra's `change` answer becomes a new specification and restarts
+public API, data migration, or irreversible change). The consultant's `change` answer becomes a new specification and restarts
 the failure count at 0; a patched specification keeps the count. `stop` goes to the user.
-If the Sol worker fails after an Astra consult, stop and hand the objective back to the
+If the Sol worker fails after a Sol consult, stop and hand the objective back to the
 user without further delegation. A committer task returned as blocked is a routing error:
 re-route to the implementer without consuming a failure step.
 
@@ -114,7 +115,7 @@ fork_turns: none
 ~~~
 
 ~~~text
-agent_type: sol_advisor_astra_consultant
+agent_type: sol_advisor_sol_consultant
 fork_turns: none
 ~~~
 
@@ -131,13 +132,13 @@ evidence or diff is wrong. Verify in the environment the real caller has. When a
 depends on ambient state, exercise it once from a real session and write the assertion
 that would have caught a failure.
 
-## Consult Astra when the approach is stuck
+## Consult the Sol consultant when the approach is stuck
 
-Consult Astra before implementation for the triggers above. Send the decisive question,
+Consult the Sol consultant before implementation for the triggers above. Send the decisive question,
 current approach, evidence, and what failed. Begin the packet with the literal
 `COMMITMENT BOUNDARY` marker for the audit trail; the hook identifies the consult by its
 agent type, not by the marker. The consult is uncounted by the review
-budget. Astra advises with `proceed`, `change`, or `stop`, the largest risk, and for
+budget. The consultant advises with `proceed`, `change`, or `stop`, the largest risk, and for
 `change` a reframed approach. The primary session remains responsible for decisions.
 
 ## Review in proportion to blast radius
@@ -148,7 +149,7 @@ Choose one review level:
 - `self_review` (default): the primary session re-reads the diff and reruns verification.
 - `sol_advisor_sol_reviewer`: security, schema, public API, data migration, concurrency,
   irreversible changes, wide blast radius, or a change that resisted two attempts.
-- Astra consult as exceptional review: the reviewer ended with `ESCALATE: ...`, lanes
+- Sol consult as exceptional review: the reviewer ended with `ESCALATE: ...`, lanes
   disagree, or the framing itself is in doubt.
 
 Before any review, compute the **silence gap**: what the change should have touched
@@ -181,13 +182,13 @@ sandbox is unobservable, or any mutation occurs, stop the review.
 The hook enforces at most 3 final reviews per deliverable. Freeze scope after cycle 1;
 later cycles judge only whether cycle-1 findings were resolved and regressions from fixes.
 Other findings are deferred residual risk. The hook counts `sol_advisor_sol_reviewer`;
-`sol_advisor_astra_consultant` is an uncounted consult. Never reset the budget for
+`sol_advisor_sol_consultant` is an uncounted consult. Never reset the budget for
 compaction, a corrected specification, architecture revision, or renegotiated scope. A
 genuinely new deliverable requires the documented `new-deliverable` ledger record.
 
 Stop when cycle 3 is not `ship`, two consecutive reviews find unresolved or recurring
 issues, or `rethink` arrives at cycle 2 or later or a second time. On a stop condition,
-make exactly one Astra consult before handing control back to the user, attach its answer,
+make exactly one Sol consult before handing control back to the user, attach its answer,
 and do not report completion. A hook denial is this stop condition, not an error to route
 around. Report the ledger, diff, verification, unresolved findings, and options.
 
@@ -205,7 +206,7 @@ repository because entries carry task descriptions. `$PLUGIN_DATA` reaches hook
 processes only, not the primary shell.
 
 ~~~json
-{"ts":"<ISO8601>","task":"<short label>","class":"commit|implement|explore|ingest|review|hardest","lane":"sol_advisor_luna_committer|sol_advisor_luna_implementer|sol_advisor_luna_deep|sol_advisor_sol_worker|sol_advisor_sol_reviewer|sol_advisor_astra_consultant|architect","exception":null,"outcome":"success|spec-retry|reclassified|stopped|abandoned","attempts":1,"duration_s":540,"note":""}
+{"ts":"<ISO8601>","task":"<short label>","class":"commit|implement|explore|ingest|review|hardest","lane":"sol_advisor_luna_committer|sol_advisor_luna_implementer|sol_advisor_luna_deep|sol_advisor_sol_worker|sol_advisor_sol_reviewer|sol_advisor_sol_consultant|architect","exception":null,"outcome":"success|spec-retry|reclassified|stopped|abandoned","attempts":1,"duration_s":540,"note":""}
 ~~~
 
 `lane: architect` with `exception: 1-5` records work kept in session. `spec-retry` names

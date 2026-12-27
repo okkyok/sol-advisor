@@ -11,13 +11,13 @@ and risk-proportional review.
 
 | Role | Native agent type | Pinned profile | Use |
 |---|---|---|---|
-| Architect | Primary session | `gpt-6.1-sol` / medium | Requirements, decomposition, five-part spec, routing, verification, acceptance |
+| Architect | Primary session | `gpt-6.2-sol` / medium | Requirements, decomposition, five-part spec, routing, verification, acceptance |
 | Committer | `sol_advisor_luna_committer` | `gpt-6-luna` / low | Mechanical, fully determined edits |
 | Implementer | `sol_advisor_luna_implementer` | `gpt-6-luna` / high | Default for ordinary well-specified work |
 | Deep retry | `sol_advisor_luna_deep` | `gpt-6-luna` / max | One qualifying narrow retry |
-| Sol worker | `sol_advisor_sol_worker` | `gpt-6.1-sol` / medium | Broad work and senior escalation |
-| Sol reviewer | `sol_advisor_sol_reviewer` | `gpt-6.1-sol` / medium, read-only | High-risk review |
-| Astra consultant | `sol_advisor_astra_consultant` | `gpt-6-astra` / medium, read-only | Stuck or expensive-to-reverse decisions |
+| Sol worker | `sol_advisor_sol_worker` | `gpt-6.2-sol` / medium | Broad work and senior escalation |
+| Sol reviewer | `sol_advisor_sol_reviewer` | `gpt-6.2-sol` / medium, read-only | High-risk review |
+| Sol consultant | `sol_advisor_sol_consultant` | `gpt-6.2-sol` / medium, read-only | Stuck or expensive-to-reverse decisions |
 
 ## Install
 
@@ -46,7 +46,7 @@ sh "$plugin_dir/scripts/install-agents.sh" --check
 The installer uses the existing `CODEX_HOME` when set, otherwise the default Codex agents
 directory. It installs missing templates and refuses to overwrite differing local files.
 Start a new Codex task after installation so native discovery sees the roles. Select
-`gpt-6.1-sol` with medium reasoning for the primary session.
+`gpt-6.2-sol` with medium reasoning for the primary session.
 
 ## Check and update
 
@@ -94,7 +94,7 @@ default; the Sol worker takes broad work and senior escalations. A first failure
 corrected specification and one retry. A narrow retry of at most 3 files with runnable
 verification after a reasoning failure on a clear spec goes to Luna deep. A second
 failure or judgment the spec cannot pin down goes to the Sol worker; broad work that
-started there gets its one corrected-spec retry there. Astra consults before the next
+started there gets its one corrected-spec retry there. The Sol consultant is consulted before the next
 attempt on architectural deadlock or a failed Sol worker, and before the first attempt on
 an expensive-to-reverse decision. A `change` creates a new spec and resets the failure count; a patched spec keeps
 it. A post-consult Sol worker failure returns to the user without further delegation.
@@ -107,7 +107,7 @@ observed routing. Inspect every diff and rerun verification in the primary sessi
 Use the committer only when the edit is mechanical and fully determined. The implementer
 is the default; choose Luna deep only for a qualifying first retry. Start broad or
 integration-heavy work in the Sol worker, and route repeated failures or unresolved local
-judgment there. Consult Astra for a deadlock, a failed Sol worker, or an
+judgment there. Consult the Sol consultant for a deadlock, a failed Sol worker, or an
 expensive-to-reverse choice. Preflight the role pins in the table before every delegation.
 
 ## Review in proportion to risk
@@ -115,7 +115,7 @@ expensive-to-reverse choice. Preflight the role pins in the table before every d
 Trivial changes proven by passing verification need no separate review. The default is
 primary-session self-review of the diff and verification. Use the Sol reviewer for
 security, schema, public API, migration, concurrency, irreversible or wide-blast-radius
-changes, or work that resisted two attempts. Astra is the exceptional review when a
+changes, or work that resisted two attempts. The Sol consultant is the exceptional review when a
 reviewer returns `ESCALATE: ...`, lanes disagree, or framing is in doubt. Review packets
 include the goal, constraints, diff, verification, and silence gap: expected callers,
 parallel implementations, and adjacent configuration the change did not touch. Reviewers
@@ -124,12 +124,12 @@ never implement.
 ### Machine-enforced review budget
 
 The plugin hook enforces at most three final reviews per deliverable. It counts
-`sol_advisor_sol_reviewer`; Astra consults are uncounted. Scope freezes after cycle 1.
+`sol_advisor_sol_reviewer`; Sol consults are uncounted. Scope freezes after cycle 1.
 Later cycles judge only cycle-1 findings and regressions from fixes. The budget persists
 through compaction and spec changes; a genuinely new deliverable needs a recorded reset.
 Consult packets begin with the literal `COMMITMENT BOUNDARY` marker for the audit trail;
 the hook identifies consults by agent type.
-On a stop condition, make exactly one Astra consult, attach its answer, then return control
+On a stop condition, make exactly one Sol consult, attach its answer, then return control
 to the user. The hook fails open until trusted. `scripts/check-hook-trust.sh` reports
 `HOOK ACTIVE` or `HOOK INERT`; `scripts/ledger-report.sh` summarizes the ledger.
 
@@ -144,6 +144,22 @@ The README and skill keep the same ledger path.
 After ten to twenty deliverables, run `scripts/ledger-report.sh` and review cap hits,
 resets, consults, and routing outcomes. Use the routing ledger to compare the measured
 spawn floor and completed-delegation time with actual local experience.
+
+## 0.11.0
+
+The read-only consultant runs on `gpt-6.2-sol` / medium as `sol_advisor_sol_consultant`,
+replacing `sol_advisor_astra_consultant`: Astra uses too much of a small plan's quota.
+The primary session is `gpt-6.2-sol` / medium only, so nothing in the workflow runs on
+Astra. The installer removes an unmodified Astra consultant file. The consultant now
+shares its model with the Sol worker and reviewer, so it is a fresh context, not an
+independent model.
+
+## 0.10.0
+
+The primary session runs on either `gpt-6.3-astra` or `gpt-6.2-sol`, both at medium
+reasoning. The Sol worker and reviewer move to `gpt-6.2-sol` and the Astra consultant to
+`gpt-6.3-astra`, all still at medium. The installer replaces unmodified 0.9.1 files
+automatically.
 
 ## 0.9.1
 

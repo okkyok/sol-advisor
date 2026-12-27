@@ -37,7 +37,7 @@ trap cleanup 0 HUP INT TERM
 tmp_dir=$(mktemp -d "$tmp_base/sol-advisor-verify.XXXXXX") || fail "could not create disposable verification directory"
 
 terra_file=sol-advisor-terra-implementer.toml
-consultant_file=sol-advisor-astra-consultant.toml
+consultant_file=sol-advisor-sol-consultant.toml
 sol_file=sol-advisor-sol-reviewer.toml
 reviewer_template=$plugin_dir/agents/sol-advisor-sol-reviewer.toml
 floor_file=sol-advisor-luna-committer.toml
@@ -197,11 +197,11 @@ for required in "$installer" "$runtime_inspector" "$script_dir/check-hook-trust.
 done
 
 jq empty "$manifest"
-[ "$(jq -r '.version' "$manifest")" = 0.9.1 ] || fail "manifest version is not 0.9.1"
+[ "$(jq -r '.version' "$manifest")" = 0.11.0 ] || fail "manifest version is not 0.11.0"
 [ "$(jq -r '.hooks' "$manifest")" = ./hooks.json ] || fail "manifest hooks path is not ./hooks.json"
 pass "manifest JSON, version, and hook declaration"
-grep -Fq '"plugin_version": "0.9.1"' "$review_hook" || fail "review-budget.py plugin_version constant does not match manifest 0.9.1"
-pass "manifest, verify assertion, and hook constant agree on 0.9.1"
+grep -Fq '"plugin_version": "0.11.0"' "$review_hook" || fail "review-budget.py plugin_version constant does not match manifest 0.11.0"
+pass "manifest, verify assertion, and hook constant agree on 0.11.0"
 
 jq empty "$hooks_file"
 jq -e '
@@ -250,7 +250,7 @@ jq -s -e '
   and (.[0].agent_type == "sol_advisor_sol_reviewer")
 ' "$hook_ledger" >/dev/null || fail "marked consult was not recorded as an uncounted consult"
 
-# The distinct sol_advisor_astra_consultant agent type is auditable and untested until
+# The distinct sol_advisor_sol_consultant agent type is auditable and untested until
 # now: it must be recorded as an uncounted consult with no marker required, must never
 # consume a review cycle, and must never be denied -- including after the budget for
 # sol_advisor_sol_reviewer is exhausted. Use an isolated session and ledger so these
@@ -261,32 +261,32 @@ run_consultant_hook() {
   printf '%s' "$1" | PLUGIN_DATA="$consultant_data" python3 "$review_hook"
 }
 
-consultant_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"consultant-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_astra_consultant","message":"Pre-implementation consult, no marker required."}}'
-if ! hook_output=$(run_consultant_hook "$consultant_payload"); then fail "sol_advisor_astra_consultant payload did not fail open"; fi
-[ -z "$hook_output" ] || fail "sol_advisor_astra_consultant payload produced stdout"
+consultant_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"consultant-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_sol_consultant","message":"Pre-implementation consult, no marker required."}}'
+if ! hook_output=$(run_consultant_hook "$consultant_payload"); then fail "sol_advisor_sol_consultant payload did not fail open"; fi
+[ -z "$hook_output" ] || fail "sol_advisor_sol_consultant payload produced stdout"
 jq -s -e '
   length == 1
   and (.[0].event == "consult")
   and (.[0].session_id == "consultant-session")
   and (.[0].used == 0)
   and (.[0].cycle == null)
-  and (.[0].agent_type == "sol_advisor_astra_consultant")
-' "$consultant_ledger" >/dev/null || fail "unmarked sol_advisor_astra_consultant spawn was not recorded as an uncounted consult"
-pass "unmarked sol_advisor_astra_consultant spawn is recorded as an uncounted consult"
+  and (.[0].agent_type == "sol_advisor_sol_consultant")
+' "$consultant_ledger" >/dev/null || fail "unmarked sol_advisor_sol_consultant spawn was not recorded as an uncounted consult"
+pass "unmarked sol_advisor_sol_consultant spawn is recorded as an uncounted consult"
 legacy_consultant_data=$tmp_dir/hook-legacy-consultant
 legacy_consultant_ledger=$legacy_consultant_data/review-budget.jsonl
-legacy_consultant_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"legacy-consultant-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_sol_consultant","message":"Legacy session consult."}}'
+legacy_consultant_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"legacy-consultant-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_astra_consultant","message":"Legacy session consult."}}'
 if ! hook_output=$(printf '%s' "$legacy_consultant_payload" | PLUGIN_DATA="$legacy_consultant_data" python3 "$review_hook"); then fail "legacy consultant payload did not fail open"; fi
 [ -z "$hook_output" ] || fail "legacy consultant payload produced stdout"
-jq -s -e 'length == 1 and .[0].agent_type == "sol_advisor_sol_consultant" and .[0].event == "consult"' "$legacy_consultant_ledger" >/dev/null || fail "legacy consultant agent type was not recorded as an uncounted consult"
-pass "legacy Sol consultant spawns remain recognized as uncounted consults"
+jq -s -e 'length == 1 and .[0].agent_type == "sol_advisor_astra_consultant" and .[0].event == "consult"' "$legacy_consultant_ledger" >/dev/null || fail "legacy consultant agent type was not recorded as an uncounted consult"
+pass "retired Astra consultant spawns remain recognized as uncounted consults"
 
 exempt_paths_data=$tmp_dir/hook-exempt-paths
 exempt_paths_ledger=$exempt_paths_data/review-budget.jsonl
 run_exempt_paths_hook() {
   printf '%s' "$1" | PLUGIN_DATA="$exempt_paths_data" python3 "$review_hook"
 }
-exempt_paths_consultant_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"exempt-paths-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_astra_consultant","message":"Routine consultation."}}'
+exempt_paths_consultant_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"exempt-paths-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_sol_consultant","message":"Routine consultation."}}'
 exempt_paths_reviewer_payload='{"hook_event_name":"PreToolUse","tool_name":"spawn_agent","session_id":"exempt-paths-session","cwd":"/fixture","tool_input":{"agent_type":"sol_advisor_sol_reviewer","message":"COMMITMENT BOUNDARY\nLegacy consultation marker."}}'
 if ! hook_output=$(run_exempt_paths_hook "$exempt_paths_consultant_payload"); then fail "consultant exempt-path payload did not fail open"; fi
 [ -z "$hook_output" ] || fail "consultant exempt-path payload produced stdout"
@@ -295,7 +295,7 @@ if ! hook_output=$(run_exempt_paths_hook "$exempt_paths_reviewer_payload"); then
 jq -s -e '
   length == 2
   and (map(.event) == ["consult", "consult"])
-  and (.[0].agent_type == "sol_advisor_astra_consultant")
+  and (.[0].agent_type == "sol_advisor_sol_consultant")
   and (.[1].agent_type == "sol_advisor_sol_reviewer")
   and (.[0].agent_type != .[1].agent_type)
 ' "$exempt_paths_ledger" >/dev/null || fail "exempt consultant and reviewer records were not distinguishable"
@@ -327,8 +327,8 @@ jq -s -e '
   and (map(select(.event == "consult")) | length) == 5
   and (map(select(.event == "consult")) | map(.used) == [0, 1, 2, 3, 3])
   and (map(.session_id) | unique == ["consultant-session"])
-' "$consultant_ledger" >/dev/null || fail "interleaved sol_advisor_astra_consultant spawns altered the reviewer budget, ordering, or denial behavior"
-pass "interleaved sol_advisor_astra_consultant spawns never consume the reviewer budget and are never denied, even after exhaustion"
+' "$consultant_ledger" >/dev/null || fail "interleaved sol_advisor_sol_consultant spawns altered the reviewer budget, ordering, or denial behavior"
+pass "interleaved sol_advisor_sol_consultant spawns never consume the reviewer budget and are never denied, even after exhaustion"
 
 # The host may namespace its tool name or omit it entirely. Reviewer identity comes
 # from the exact agent type, while other agent types remain ignored.
@@ -431,8 +431,8 @@ printf '%s\n' \
   '{"event":"review","session_id":"s","cycle":2}' \
   '{"event":"review","session_id":"s","cycle":3}' \
   '{"event":"denied","session_id":"s","cycle":4}' \
-  '{"event":"consult","session_id":"s","agent_type":"sol_advisor_astra_consultant","used":3}' \
   '{"event":"consult","session_id":"s","agent_type":"sol_advisor_sol_consultant","used":3}' \
+  '{"event":"consult","session_id":"s","agent_type":"sol_advisor_astra_consultant","used":3}' \
   '{"event":"denied","session_id":"s","cycle":4}' \
   '{"event":"consult","session_id":"s","agent_type":"sol_advisor_sol_reviewer","used":3}' \
   > "$bypass_interleaved_data/review-budget.jsonl"
@@ -684,9 +684,9 @@ expected={
 "sol-advisor-luna-committer.toml":("sol_advisor_luna_committer","gpt-6-luna","low",None),
 "sol-advisor-luna-implementer.toml":("sol_advisor_luna_implementer","gpt-6-luna","high",None),
 "sol-advisor-luna-deep.toml":("sol_advisor_luna_deep","gpt-6-luna","max",None),
-"sol-advisor-sol-worker.toml":("sol_advisor_sol_worker","gpt-6.1-sol","medium",None),
-"sol-advisor-sol-reviewer.toml":("sol_advisor_sol_reviewer","gpt-6.1-sol","medium","read-only"),
-"sol-advisor-astra-consultant.toml":("sol_advisor_astra_consultant","gpt-6-astra","medium","read-only"),}
+"sol-advisor-sol-worker.toml":("sol_advisor_sol_worker","gpt-6.2-sol","medium",None),
+"sol-advisor-sol-reviewer.toml":("sol_advisor_sol_reviewer","gpt-6.2-sol","medium","read-only"),
+"sol-advisor-sol-consultant.toml":("sol_advisor_sol_consultant","gpt-6.2-sol","medium","read-only"),}
 if {p.name for p in root.glob("*.toml")} != set(expected): raise SystemExit("template inventory differs")
 for fn,(name,model,effort,sandbox) in expected.items():
  d=tomllib.loads((root/fn).read_text())
@@ -788,14 +788,35 @@ for old_file in sol-advisor-luna-committer.toml sol-advisor-luna-implementer.tom
 done
 sh "$installer" --target-dir "$legacy_080"
 [ "$(find "$legacy_080" -maxdepth 1 -name '*.toml' | wc -l | tr -d ' ')" = 6 ] || fail "0.8.0 migration did not leave six templates"
-test ! -e "$legacy_080/sol-advisor-sol-consultant.toml" || fail "old consultant was not removed"
+cmp -s "$templates/$consultant_file" "$legacy_080/$consultant_file" || fail "0.8.0 consultant was not replaced"
 sh "$installer" --target-dir "$legacy_080" --check
 modified_retired=$tmp_dir/modified-retired
 mkdir -p "$modified_retired"
-printf '%s\n' modified > "$modified_retired/sol-advisor-sol-consultant.toml"
+printf '%s\n' modified > "$modified_retired/sol-advisor-astra-consultant.toml"
 if sh "$installer" --target-dir "$modified_retired"; then fail "modified old consultant was accepted"; fi
-test -e "$modified_retired/sol-advisor-sol-consultant.toml" || fail "modified old consultant was removed"
+test -e "$modified_retired/sol-advisor-astra-consultant.toml" || fail "modified old consultant was removed"
 pass "exact 0.8.0 migration and modified retired consultant refusal"
+
+legacy_091=$tmp_dir/legacy-091
+mkdir -p "$legacy_091"
+for old_file in sol-advisor-luna-committer.toml sol-advisor-luna-implementer.toml sol-advisor-luna-deep.toml sol-advisor-sol-worker.toml sol-advisor-sol-reviewer.toml sol-advisor-astra-consultant.toml; do
+  git -C "$repo_dir" show "4355476:plugins/sol-advisor/agents/$old_file" > "$legacy_091/$old_file"
+done
+sh "$installer" --target-dir "$legacy_091"
+sh "$installer" --target-dir "$legacy_091" --check
+test ! -e "$legacy_091/sol-advisor-astra-consultant.toml" || fail "0.9.1 Astra consultant was not removed"
+pass "exact 0.9.1 migration"
+
+legacy_0100=$tmp_dir/legacy-0100
+sh "$installer" --target-dir "$legacy_0100"
+rm "$legacy_0100/$consultant_file"
+sed 's/the Sol consultant/the Astra consultant/' "$templates/sol-advisor-sol-reviewer.toml" > "$legacy_0100/sol-advisor-sol-reviewer.toml"
+sed -e 's/sol_advisor_sol_consultant/sol_advisor_astra_consultant/' -e 's/gpt-6\.2-sol/gpt-6.3-astra/' "$templates/$consultant_file" > "$legacy_0100/sol-advisor-astra-consultant.toml"
+if sh "$installer" --target-dir "$legacy_0100" --check; then fail "--check accepted a remaining Astra consultant"; fi
+sh "$installer" --target-dir "$legacy_0100"
+test ! -e "$legacy_0100/sol-advisor-astra-consultant.toml" || fail "0.10.0 Astra consultant was not removed"
+sh "$installer" --target-dir "$legacy_0100" --check
+pass "exact 0.10.0 migration removes the Astra consultant"
 
 migration_target=$tmp_dir/migration
 write_legacy_roles "$migration_target"
@@ -883,13 +904,20 @@ for document in "$skill" "$contracts"; do
   grep -Fq 'fork_turns: none' "$document" || fail "missing fresh context in $document"
   if grep -Eq '^[[:space:]]*(model|reasoning_effort):' "$document"; then fail "per-spawn override remains in $document"; fi
 done
-for role in sol_advisor_luna_committer sol_advisor_luna_implementer sol_advisor_luna_deep sol_advisor_sol_worker sol_advisor_sol_reviewer sol_advisor_astra_consultant; do
+for role in sol_advisor_luna_committer sol_advisor_luna_implementer sol_advisor_luna_deep sol_advisor_sol_worker sol_advisor_sol_reviewer sol_advisor_sol_consultant; do
   grep -Fq "$role" "$preflight" || fail "preflight is missing required role: $role"
   grep -Fq "agent_type: $role" "$skill" || fail "skill is missing role spawn: $role"
 done
 grep -Fq '../../scripts/install-agents.sh' "$preflight" || fail "preflight does not resolve installer relatively"
 grep -Fq '../../scripts/inspect-agent-runtime.sh' "$preflight" || fail "preflight does not resolve inspector relatively"
 grep -Fqi 'public native spawn/details metadata first' "$preflight" || fail "preflight lacks public-details-first evidence rule"
+for document in "$skill" "$readme"; do
+  grep -Fq '`gpt-6.2-sol`' "$document" || fail "primary model gpt-6.2-sol is undocumented in $document"
+done
+for document in "$skill" "$contracts" "$preflight" "$manifest"; do
+  if grep -Eqi 'astra' "$document"; then fail "Astra remains in $document"; fi
+done
+if sed '/^## 0\.11\.0$/,$d' "$readme" | grep -Eqi 'astra'; then fail "README mentions Astra outside the release notes"; fi
 grep -Fq 'SILENCE GAP' "$contracts" || fail "reviewer packet lacks silence-gap list"
 for document in "$skill" "$contracts" "$preflight" "$plugin_dir/skills/orchestration/agents/openai.yaml"; do
   if grep -Eq 'Challenger|challenge\.sh|Opus|Terra|gpt-5\.6' "$document" || grep -Eqi 'claude' "$document"; then fail "retired lane wording remains in $document"; fi
@@ -915,4 +943,4 @@ sh -n "$ledger_report"
 sh -n "$script_dir/verify.sh"
 pass "shell syntax"
 
-printf '%s\n' "VERIFY PASSED: Sol Advisor 0.9.1 documentation and runtime checks completed in $tmp_dir"
+printf '%s\n' "VERIFY PASSED: Sol Advisor 0.11.0 documentation and runtime checks completed in $tmp_dir"

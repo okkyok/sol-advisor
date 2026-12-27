@@ -1,6 +1,6 @@
 name = "sol_advisor_sol_worker"
 description = "Sol Advisor's broad integration and senior escalation implementation lane."
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 
 developer_instructions = """
